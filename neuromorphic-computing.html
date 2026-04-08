@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://youtube.com; img-src 'self' data: https:;">
+<title>Neuromorphic Computing — Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #11141a;
+    --surface2: #181c24;
+    --border: #1e2430;
+    --accent: #00c9a7;
+    --accent2: #5b8dee;
+    --accent4: #f7c59f;
+    --text: #e8eaf0;
+    --muted: #7a8499;
+    --heading: #ffffff;
+    --notes-bg: #0e1a14;
+    --notes-border: #1a3028;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,201,167,.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(91,141,238,.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: .75rem; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp .6s .2s ease forwards;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5.5rem); font-weight: 800;
+    color: var(--heading); line-height: 1.05; letter-spacing: -.02em;
+    max-width: 900px; opacity: 0; animation: fadeUp .7s .35s ease forwards;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    max-width: 560px; color: var(--muted); font-size: 1.05rem;
+    margin-top: 1.5rem; font-weight: 300;
+    opacity: 0; animation: fadeUp .7s .5s ease forwards;
+  }
+  .hero-meta {
+    margin-top: 2.5rem; display: flex; gap: 1.5rem;
+    flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp .7s .65s ease forwards;
+  }
+  .hero-pill {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 2rem; padding: .4rem 1.1rem; font-size: .78rem;
+    color: var(--muted); font-family: 'Syne', sans-serif;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: .75rem 2rem; display: flex; gap: .5rem;
+    overflow-x: auto; justify-content: center; flex-wrap: wrap;
+  }
+  nav a {
+    font-family: 'Syne', sans-serif; font-size: .7rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+    color: var(--muted); padding: .4rem .9rem; border-radius: .3rem;
+    transition: color .2s, background .2s; white-space: nowrap;
+  }
+  nav a:hover { color: var(--accent); background: rgba(0,201,167,.07); }
+
+  /* ─── SECTION SHELL ─── */
+  section {
+    max-width: 900px; margin: 0 auto; padding: 5rem 2rem;
+  }
+  .section-label {
+    font-family: 'Syne', sans-serif; font-size: .68rem;
+    letter-spacing: .22em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border); max-width: 120px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 800;
+    color: var(--heading); line-height: 1.15; letter-spacing: -.02em;
+    margin-bottom: 1.75rem;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    color: var(--heading); margin: 2rem 0 .75rem;
+  }
+
+  /* ─── BULLET LIST (slide content) ─── */
+  .slide-bullets {
+    list-style: none; margin: 0 0 1.5rem; padding: 0;
+    display: flex; flex-direction: column; gap: .6rem;
+  }
+  .slide-bullets li {
+    display: flex; align-items: flex-start; gap: .75rem;
+    font-size: .975rem; color: var(--text); line-height: 1.55;
+  }
+  .slide-bullets li::before {
+    content: '▸'; color: var(--accent); font-size: .75rem;
+    margin-top: .25rem; flex-shrink: 0;
+  }
+  .slide-bullets li strong { color: var(--heading); font-weight: 600; }
+
+  /* ─── SUPERSCRIPT CITATIONS ─── */
+  sup.cite a {
+    color: var(--accent2);
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+  sup.cite a:hover { text-decoration: underline; color: var(--accent); }
+
+  /* ─── SPEAKER NOTES ─── */
+  .notes-toggle {
+    display: flex; align-items: center; gap: .5rem; cursor: pointer;
+    border: none; background: none; padding: .5rem 0;
+    color: var(--muted); font-family: 'Syne', sans-serif;
+    font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; margin-bottom: .25rem;
+    transition: color .2s;
+  }
+  .notes-toggle:hover { color: var(--accent); }
+  .notes-toggle .arrow {
+    display: inline-block; transition: transform .25s; font-size: .7rem;
+  }
+  .notes-toggle.open .arrow { transform: rotate(90deg); }
+  .notes-toggle .icon { opacity: .7; font-size: .85rem; }
+
+  .notes-body {
+    display: none;
+    background: var(--notes-bg);
+    border: 1px solid var(--notes-border);
+    border-radius: .6rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    font-size: .88rem;
+    color: #9ab8a8;
+    line-height: 1.75;
+  }
+  .notes-body.open { display: block; }
+  .notes-body p { margin-bottom: .85rem; color: #9ab8a8; }
+  .notes-body p:last-child { margin-bottom: 0; }
+  .notes-body strong { color: #c5e0d4; }
+  .notes-body em { color: #b8d4c8; font-style: italic; }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    background: var(--surface); border-left: 3px solid var(--accent2);
+    border-radius: .5rem; padding: 1rem 1.35rem; margin: 1.5rem 0;
+    font-style: italic; color: var(--muted); font-size: .9rem;
+  }
+  .callout cite {
+    display: block; margin-top: .4rem; font-style: normal;
+    font-size: .75rem; color: var(--accent2);
+    font-family: 'Syne', sans-serif; font-weight: 600;
+  }
+
+  /* ─── CARD GRID ─── */
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem; margin: 1.25rem 0 1.75rem;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: .75rem; padding: 1.25rem; position: relative;
+    overflow: hidden; transition: border-color .25s, transform .25s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity .25s;
+  }
+  .card:hover::before { opacity: 1; }
+  .card-icon { font-size: 1.5rem; margin-bottom: .6rem; }
+  .card h4 {
+    font-family: 'Syne', sans-serif; font-size: .85rem; font-weight: 700;
+    color: var(--heading); margin-bottom: .3rem;
+  }
+  .card p { font-size: .82rem; color: var(--muted); margin: 0; }
+
+  /* ─── COMPARE TABLE ─── */
+  .compare-table {
+    width: 100%; border-collapse: collapse; margin: 1rem 0 .5rem; font-size: .85rem;
+  }
+  .compare-table th {
+    background: var(--surface2); color: var(--heading);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+    padding: .75rem 1rem; text-align: left; border-bottom: 2px solid var(--accent);
+  }
+  .compare-table td {
+    padding: .65rem 1rem; border-bottom: 1px solid var(--border);
+    color: var(--text); vertical-align: top;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: var(--surface); }
+  .table-note { font-size: .73rem; color: var(--muted); margin: .25rem 0 1.5rem; }
+
+  .tag {
+    display: inline-block; background: rgba(0,201,167,.12);
+    color: var(--accent); border-radius: 2rem; padding: .12rem .6rem;
+    font-size: .68rem; font-family: 'Syne', sans-serif; font-weight: 600;
+    letter-spacing: .06em;
+  }
+
+  /* ─── TIMELINE ─── */
+  .timeline { position: relative; padding-left: 2rem; margin: 1.25rem 0 1.75rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: .45rem; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+  .timeline-item { position: relative; margin-bottom: 1.5rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -1.575rem; top: .35rem;
+    width: .65rem; height: .65rem; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 3px rgba(0,201,167,.2);
+  }
+  .timeline-item strong {
+    font-family: 'Syne', sans-serif; font-size: .72rem;
+    color: var(--accent); letter-spacing: .08em; text-transform: uppercase;
+  }
+  .timeline-item p { margin: .15rem 0 0; font-size: .88rem; color: var(--text); }
+
+  /* ─── STAT ROW ─── */
+  .stat-row { display: flex; gap: 1.25rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .stat-box {
+    flex: 1 1 150px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: .75rem; padding: 1.1rem 1rem; text-align: center;
+  }
+  .stat-box .num {
+    font-family: 'Syne', sans-serif; font-size: 1.65rem; font-weight: 800;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-box .label { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+
+  /* ─── APP GRID ─── */
+  .app-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: .9rem; margin: 1.25rem 0 1.75rem;
+  }
+  .app-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: .75rem; padding: 1.1rem; text-align: center;
+    transition: border-color .2s, transform .2s;
+  }
+  .app-item:hover { border-color: var(--accent2); transform: translateY(-3px); }
+  .app-item .app-icon { font-size: 1.75rem; margin-bottom: .5rem; }
+  .app-item h4 {
+    font-family: 'Syne', sans-serif; font-size: .75rem; font-weight: 700;
+    color: var(--heading); margin-bottom: .2rem;
+  }
+  .app-item p { font-size: .73rem; color: var(--muted); margin: 0; }
+
+  /* ─── THEOLOGY ─── */
+  .theology-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 1rem; padding: 2.5rem 2rem; text-align: center;
+    margin: 1.5rem 0; position: relative; overflow: hidden;
+  }
+  .theology-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(247,197,159,.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .theology-placeholder-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; opacity: .6; }
+  .theology-section h3 { color: var(--accent4); font-size: 1.15rem; margin-bottom: .65rem; }
+  .theology-section p { color: var(--muted); max-width: 500px; margin: 0 auto .85rem; font-size: .9rem; }
+  .placeholder-badge {
+    display: inline-block; background: rgba(247,197,159,.1);
+    border: 1px dashed rgba(247,197,159,.3); color: var(--accent4);
+    border-radius: .4rem; padding: .45rem 1.1rem;
+    font-family: 'Syne', sans-serif; font-size: .68rem; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; margin-top: .4rem;
+  }
+
+  /* ─── REFERENCES ─── */
+  .references-wrap { background: var(--surface); border-top: 1px solid var(--border); }
+  .references-wrap section { padding-top: 4rem; padding-bottom: 4rem; }
+  .ref-list { list-style: none; counter-reset: ref; margin-top: 1.25rem; }
+  .ref-list li {
+    counter-increment: ref; padding: .65rem 0 .65rem 2.5rem;
+    position: relative; border-bottom: 1px solid var(--border);
+    font-size: .82rem; color: var(--muted); line-height: 1.55;
+  }
+  .ref-list li:last-child { border-bottom: none; }
+  .ref-list li::before {
+    content: counter(ref) "."; position: absolute; left: 0; top: .75rem;
+    color: var(--accent); font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: .72rem;
+  }
+  .ref-section-label {
+    font-family: 'Syne', sans-serif; font-size: .63rem; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 1.25rem;
+    margin-top: 1.5rem; margin-bottom: .25rem;
+  }
+  .ref-list a { color: var(--accent2); text-decoration: none; word-break: break-all; }
+  .ref-list a:hover { text-decoration: underline; }
+
+  /* ─── DIVIDER ─── */
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* ─── VIDEO EMBED ─── */
+  .video-embed-wrap {
+    margin: 2rem 0 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    overflow: hidden;
+  }
+  .video-label {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .75rem 1.1rem .6rem;
+    font-family: 'Syne', sans-serif; font-size: .68rem; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+  .video-label span { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; font-family: 'DM Sans', sans-serif; font-size: .8rem; }
+  .video-label .vid-icon { font-size: 1rem; }
+  .video-responsive {
+    position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;
+  }
+  .video-responsive iframe {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border: none;
+  }
+  .video-thumb-link {
+    display: block; position: relative; overflow: hidden;
+    cursor: pointer; text-decoration: none;
+    background: #000;
+  }
+  .video-thumb-link img {
+    display: block; width: 100%; aspect-ratio: 16/9;
+    object-fit: cover; opacity: .88;
+    transition: opacity .25s, transform .3s;
+  }
+  .video-thumb-link:hover img { opacity: .7; transform: scale(1.02); }
+  .video-play-btn {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,.5));
+    transition: transform .2s;
+    pointer-events: none;
+  }
+  .video-thumb-link:hover .video-play-btn { transform: translate(-50%, -50%) scale(1.12); }
+  .video-timestamp-badge {
+    position: absolute; bottom: .75rem; right: .75rem;
+    background: rgba(0,0,0,.75); color: #fff;
+    font-family: 'Syne', sans-serif; font-size: .72rem; font-weight: 700;
+    letter-spacing: .06em; padding: .3rem .7rem; border-radius: .3rem;
+    pointer-events: none;
+  }
+  .video-caption {
+    padding: .6rem 1.1rem .75rem;
+    font-size: .75rem; color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .video-caption strong { color: var(--text); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    nav { justify-content: flex-start; }
+    section { padding: 3rem 1.25rem; }
+    .theology-section { padding: 2rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <h1>Neuromorphic <span>Computing</span></h1>
+  <p class="hero-sub">Brain-inspired hardware reshaping AI, computing, and our understanding of intelligence.</p>
+  <div class="hero-meta">
+    <span class="hero-pill">Brain-Inspired</span>
+    <span class="hero-pill">Spiking Neural Networks</span>
+    <span class="hero-pill">Edge AI</span>
+    <span class="hero-pill">Theological Implications</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#definition">What Is It?</a>
+  <a href="#how-it-works">How It Works</a>
+  <a href="#current-apps">Current Applications</a>
+  <a href="#future-apps">Future Applications</a>
+  <a href="#theology">Theological Implications</a>
+  <a href="#references">References</a>
+</nav>
+
+<!-- ══════════════════════════════
+  Q1 — DEFINITION
+══════════════════════════════ -->
+<section id="definition">
+  <p class="section-label">Question 1</p>
+  <h2>What Is Neuromorphic Computing?</h2>
+
+  <!-- VIDEO: Intel Architecture All Access — 2:31 to 3:23, plays before bullet points -->
+  <div class="video-embed-wrap">
+    <div class="video-label">
+      <span class="vid-icon">▶</span> Intel Architecture All Access &nbsp;·&nbsp; Neuromorphic Computing Part 1
+      <span>— Intel Technology</span>
+    </div>
+    <a class="video-thumb-link" href="https://www.youtube.com/watch?v=6Dcs6fQglRA&t=151s" target="_blank" rel="noopener">
+      <img src="https://img.youtube.com/vi/6Dcs6fQglRA/maxresdefault.jpg"
+           onerror="this.src='https://img.youtube.com/vi/6Dcs6fQglRA/hqdefault.jpg'"
+           alt="Architecture All Access: Neuromorphic Computing Part 1 — Intel">
+      <div class="video-play-btn">
+        <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.8 0 34 0 34 0S12.2 0 7.4 1.7C4.5 2.5 2.3 4.8 1.5 7.7 0 12.5 0 24 0 24s0 11.5 1.5 16.3c.8 2.9 3 5.2 5.9 6C12.2 48 34 48 34 48s21.8 0 26.6-1.7c2.9-.8 5.1-3.1 5.9-6C68 35.5 68 24 68 24s0-11.5-1.5-16.3z" fill="#ff0000"/><path d="M45 24L27 14v20" fill="#fff"/></svg>
+      </div>
+      <div class="video-timestamp-badge">▶ 2:31 – 3:23</div>
+    </a>
+    <div class="video-caption"><strong>Click to open on YouTube at 2:31</strong> — Intel introduces the core definition of neuromorphic computing and the brain-inspired principles behind it. Stop at 3:23.</div>
+  </div>
+
+  <ul class="slide-bullets">
+    <li><strong>Definition:</strong> Computing systems modeled after the structure and function of the human brain and nervous system </li>
+    <li><strong>Core method:</strong> Uses artificial neurons &amp; synapses to process information — not binary logic </li>
+    <li><strong>Goal:</strong> Faster, more efficient AI — solving problems, recognizing patterns, making decisions </li>
+    <li><strong>Why now:</strong> AI computation demands are doubling every few months, outpacing Moore's Law </li>
+    <li><strong>Key advantage:</strong> Integrates memory &amp; processing on the same chip — eliminating the von Neumann bottleneck </li>
+  </ul>
+
+  <!-- VIDEO 1 removed — content from Conradt TEDxKTH integrated into speaker notes below -->
+
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes
+  </button>
+  <div class="notes-body">
+    <p>Neuromorphic computing is an approach in which computer components are modeled after the structure and function of the human brain and nervous system. Using artificial neurons and synapses, neuromorphic computers simulate the way our brains process information — allowing them to solve problems, recognize patterns, and make decisions more quickly and efficiently than the computers we commonly use today. <strong><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+    <p>A useful way to explain this to your audience: today's computers use bits — binary zeros and ones — they do additions and multiplications. But that is not how the brain computes. There is no addition, no subtraction in the brain. There is not even memory like a hard disk. The brain works on spikes — on events, on messages communicated from one neuron to the next. <strong><sup class="cite"><a href="#references" title="See reference 11">[11]</a></sup></strong></p>
+    <p>The Human Brain Project describes it as a discipline that builds physical models of neural computation — hardware that emulates biological neural network properties at the circuit and system level. The aim is computing platforms that are <em>energy-proportional</em>: consuming power in relation to task complexity. <strong><sup class="cite"><a href="#references" title="See reference 2">[2]</a></sup></strong></p>
+    <p>IBM Research frames neuromorphic computing as a necessary evolution. The scale of AI computations grows at a pace far outstripping Moore's Law. There are estimates that training a large AI model like ChatGPT once costs about $1 million — it is not sustainable to train many of these large systems or to run the computers that power them on today's energy budget. The reason they are so costly is that they compute over and over and over again, changing bits all the time, even when they don't really need to compute anything. <strong><sup class="cite"><a href="#references" title="See reference 1">[1]</a></sup><sup class="cite"><a href="#references" title="See reference 11">[11]</a></sup></strong></p>
+    <p>Conventional von Neumann computers physically separate memory from processing, forcing constant data transfer. This creates speed bottlenecks and wastes energy. Neuromorphic systems integrate both on the same substrate — like the brain — and only activate when there's something to compute. <strong><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+  </div>
+
+  <h3>Key Components</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h4>Neuromorphic Chips</h4>
+      <p>IBM TrueNorth, Intel Loihi — artificial neurons &amp; synapses on silicon for real-time learning</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>Spiking Neural Networks</h4>
+      <p>Transmit data via discrete electrical spikes — mirrors biological neurons, slashes energy use</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔀</div>
+      <h4>Synaptic Plasticity</h4>
+      <p>Connections strengthen or weaken through experience — continuous on-chip learning</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📡</div>
+      <h4>Event-Driven Processing</h4>
+      <p>Components activate only on meaningful events — sharp power reduction vs. always-on CPUs</p>
+    </div>
+  </div>
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes — Key Components
+  </button>
+  <div class="notes-body">
+    <p><strong>Neuromorphic Chips:</strong> Specialized processors such as IBM's TrueNorth and Intel's Loihi are designed with artificial neurons and synapses that enable real-time learning and decision-making on a single chip. <strong><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+    <p><strong>Spiking Neural Networks (SNNs):</strong> Unlike traditional neural networks that pass smooth numerical values, SNNs transmit data through discrete electrical spikes — mirroring biological neuron communication — dramatically reducing energy use. <strong><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+    <p><strong>Synaptic Plasticity:</strong> Inspired by the brain's ability to adapt and learn, neuromorphic systems can strengthen or weaken connections based on experience, enabling continuous on-chip learning without needing to retrain in the cloud. <strong><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+    <p><strong>Event-Driven Processing:</strong> Components activate only when a meaningful event occurs — sharply reducing power consumption compared to always-on conventional processors. This is why neuromorphic chips are so attractive for battery-powered and edge devices. <strong><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+  </div>
+
+  <h3>By the Numbers</h3>
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="num">100×+</div>
+      <div class="label">More energy-efficient than GPUs for AI tasks</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">1980s</div>
+      <div class="label">Carver Mead pioneers neuromorphic engineering</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">21.8%</div>
+      <div class="label">Annual market growth rate through 2034</div>
+    </div>
+  </div>
+  <p class="table-note">Source: <sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════
+  Q2 — HOW IT WORKS
+══════════════════════════════ -->
+<section id="how-it-works">
+  <p class="section-label">Question 2</p>
+  <h2>How Does Neuromorphic Computing Work?</h2>
+
+  <ul class="slide-bullets">
+    <li><strong>Brain model:</strong> Architectures mimic the neocortex — the seat of perception, language, reasoning, and memory </li>
+    <li><strong>Spiking neurons:</strong> Artificial neurons fire discrete electrical spikes only when input crosses a threshold — like biology </li>
+    <li><strong>Energy saving:</strong> Most neurons are silent most of the time — power is only used when something meaningful happens </li>
+    <li><strong>In-memory computing:</strong> Memory and processing are co-located on chip — no data shuttling, no bottleneck </li>
+    <li><strong>Emergent intelligence:</strong> Collective interaction of many nodes produces complex behavior — not just isolated components </li>
+  </ul>
+
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes
+  </button>
+  <div class="notes-body">
+    <p>Neuromorphic architectures are most often modeled after the neocortex — the region of the brain where higher cognitive functions like sensory perception, motor commands, spatial reasoning, and language occur. The neocortex's layered structure and intricate connectivity give it the ability to process complex information and enable human thinking. <strong><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+    <p>The brain's neurons communicate not with continuous voltage, but with brief, discrete electrical pulses called <em>spikes</em>. Neuromorphic computers replicate this through spiking neural networks (SNNs) — networks of artificial spiking neurons connected via artificial synaptic devices that transfer electrical signals between them. Each neuron holds an internal state and fires only when accumulated input crosses a threshold. <strong><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+    <p>A key point on energy: neurons in the brain only accumulate incoming information when there is new information — they only use energy when a new spike comes in, and they only send out a spike when there is something new to communicate. Conventional computers, by contrast, change bits all the time and compute over and over again even when they don't need to. That constant activity is what makes today's AI hardware so costly to run. <strong><sup class="cite"><a href="#references" title="See reference 11">[11]</a></sup></strong></p>
+    <p><strong>A useful analogy for your audience (from Conradt, TEDxKTH):</strong> Think of a medieval knight guarding a castle. If the guard works like a conventional camera, they report constantly — "tree, tree, river, river, river" — repeating everything they see over and over. That's how cameras and conventional computers work today: capturing and sending full images frame after frame, forcing downstream processors to handle mountains of redundant data. But a brain-inspired event camera works differently: each receptor only fires when something <em>changes</em> — when it gets brighter or darker. Only then does it send a spike. This is exactly how neuromorphic vision sensors work, and it's what makes them so much more efficient. <strong><sup class="cite"><a href="#references" title="See reference 11">[11]</a></sup></strong></p>
+    <p>Researchers at UC San Diego built a hardware platform from a quantum material called neodymium nickelate. When voltage pulses are applied, hydrogen ions move within the material and change its electrical resistance — giving nodes memory-like properties. All nodes interact through a shared substrate, so activity at one location influences its neighbors. The result was improved speed, accuracy, and energy efficiency in recognizing spoken digits and detecting epileptic seizures from brain-wave recordings. <strong><sup class="cite"><a href="#references" title="See reference 7">[7]</a></sup></strong></p>
+    <p>In the brain, intelligence does not arise from isolated neurons — it emerges from the rich, dynamic interactions of large networks collectively communicating across space and time. The latest neuromorphic platforms physically connect many nodes through shared materials, enabling emergent brain-like collective behavior rather than predefined circuit logic. <strong><sup class="cite"><a href="#references" title="See reference 7">[7]</a></sup></strong></p>
+  </div>
+
+  <h3>Neuromorphic vs. Traditional Computing</h3>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Feature</th><th>Traditional (von Neumann)</th><th>Neuromorphic</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Data representation</td><td>Binary (0s and 1s)</td><td>Spike timing &amp; frequency</td></tr>
+      <tr><td>Processing style</td><td>Sequential, clock-driven</td><td>Massively parallel, event-driven</td></tr>
+      <tr><td>Memory &amp; compute</td><td>Physically separated — bottleneck</td><td>Co-located on same chip</td></tr>
+      <tr><td>Energy</td><td>High — always active</td><td>Very low — fires on events only</td></tr>
+      <tr><td>Learning</td><td>Offline, cloud retraining</td><td>Continuous, on-chip plasticity</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note">Sources: <sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup>; <sup class="cite"><a href="#references" title="See reference 6">[6]</a></sup></p>
+
+  <h3>UC San Diego Breakthrough (2026)</h3>
+  <div class="callout">
+    "By combining memory and computation on the same chip — and allowing its components to interact collectively like neurons in the brain — the brain-inspired platform improved the speed, accuracy and energy efficiency of pattern recognition."
+    <cite>— Labios, UC San Diego Today (March 11, 2026)</cite>
+  </div>
+
+  <h3>A Brief History</h3>
+  <div class="timeline">
+    <div class="timeline-item">
+      <strong>1930s–40s</strong>
+      <p>Turing establishes theoretical groundwork for modern computing &amp; AI</p>
+    </div>
+    <div class="timeline-item">
+      <strong>1952</strong>
+      <p>Hodgkin &amp; Huxley publish first mathematical neuron model — basis for SNNs</p>
+    </div>
+    <div class="timeline-item">
+      <strong>1980s</strong>
+      <p>Carver Mead coins "neuromorphic engineering" — designs first brain-inspired circuits</p>
+    </div>
+    <div class="timeline-item">
+      <strong>2000s–2010s</strong>
+      <p>IBM TrueNorth (2014), Intel Loihi (2017); Human Brain Project launches in Europe</p>
+    </div>
+    <div class="timeline-item">
+      <strong>2020s–Present</strong>
+      <p>Systems scale to billions of neurons; commercial platforms begin to emerge</p>
+    </div>
+  </div>
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes — History
+  </button>
+  <div class="notes-body">
+    <p><strong>1930s–1940s:</strong> Alan Turing's pioneering work on computable functions demonstrated that machines could execute logical operations through algorithms, establishing the groundwork for modern computing and AI. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+    <p><strong>1952:</strong> Hodgkin and Huxley developed the first mathematical model of a neuron — forming the foundation for spiking neural networks and all subsequent neuromorphic research. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+    <p><strong>1980s:</strong> Carver Mead — often called the father of neuromorphic computing — coined the term and pioneered neuromorphic engineering, designing early systems to study brain processes experimentally. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+    <p><strong>2000s–2010s:</strong> IBM and Intel began major R&amp;D investments. IBM released TrueNorth in 2014; Intel released Loihi in 2017. The Human Brain Project launched large-scale neuromorphic research programs in Europe. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup><sup class="cite"><a href="#references" title="See reference 2">[2]</a></sup></strong></p>
+    <p><strong>2020s–Present:</strong> Neuromorphic systems scaled to billions of neurons. Gradient-based SNN training became mainstream. Commercial platforms began to emerge, and the field is widely described as reaching a critical inflection point. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup></strong></p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════
+  Q3 — CURRENT APPLICATIONS
+══════════════════════════════ -->
+<section id="current-apps">
+  <p class="section-label">Question 3</p>
+  <h2>Current Commercial Applications</h2>
+
+  <ul class="slide-bullets">
+    <li><strong>Primary advantage:</strong> Ideal for IoT &amp; edge environments — local processing, no cloud dependency </li>
+    <li><strong>Cloud limitations overcome:</strong> Eliminates latency, high power drain, bandwidth strain, security risk, and connectivity dependence </li>
+    <li><strong>Healthcare:</strong> Neuromorphic chips detect epileptic seizures in real time from wearable EEG data </li>
+    <li><strong>Autonomous vehicles:</strong> Processes multiple sensor streams with near-zero latency directly in the vehicle </li>
+    <li><strong>Cybersecurity:</strong> On-device real-time threat detection and adaptive defense via pattern recognition </li>
+    <li><strong>Smart homes:</strong> Adaptive climate control that learns habits locally — no cloud required </li>
+    <li><strong>Robotics &amp; automation:</strong> Brain-like reflexes enable manufacturing robots and drones to react to sensory input instantly </li>
+  </ul>
+
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes
+  </button>
+  <div class="notes-body">
+    <p>Neuromorphic computing's most compelling near-term advantage is its suitability for IoT and edge environments — situations where sending data to the cloud is too slow, too expensive, or too risky. Because neuromorphic chips process information locally with minimal energy, they allow devices to make real-time decisions without draining batteries or exposing data to network vulnerabilities. <strong><sup class="cite"><a href="#references" title="See reference 6">[6]</a></sup></strong></p>
+    <p>Cloud computing introduces several significant challenges for IoT: data must travel back and forth between devices and remote servers, creating latency; constant transmission drains batteries; sending large data volumes strains bandwidth; centralized cloud storage creates larger cybersecurity attack surfaces; and systems depend on stable connectivity that may not always be available. Neuromorphic processing addresses all of these by moving intelligence directly to the device. <strong><sup class="cite"><a href="#references" title="See reference 6">[6]</a></sup></strong></p>
+    <p>In healthcare, researchers at UC San Diego demonstrated a neuromorphic hardware platform that detected epileptic seizures from brain-wave recordings and recognized spoken digits — with improved speed, accuracy, and energy efficiency compared to conventional approaches. The compact nature of neuromorphic chips makes them ideal for wearable health monitors. <strong><sup class="cite"><a href="#references" title="See reference 7">[7]</a></sup><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+    <p>For autonomous vehicles, processing multiple asynchronous sensor streams with near-zero latency directly in the vehicle is critical for safe real-time navigation decisions — something neuromorphic chips are uniquely positioned to deliver. <strong><sup class="cite"><a href="#references" title="See reference 6">[6]</a></sup><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+  </div>
+
+  <h3>Six Key Application Areas</h3>
+  <div class="app-grid">
+    <div class="app-item">
+      <div class="app-icon">🏠</div>
+      <h4>Smart Homes</h4>
+      <p>Adaptive climate control — learns habits, operates locally</p>
+    </div>
+    <div class="app-item">
+      <div class="app-icon">🏥</div>
+      <h4>Healthcare</h4>
+      <p>Real-time seizure detection from wearable EEG devices</p>
+    </div>
+    <div class="app-item">
+      <div class="app-icon">🚗</div>
+      <h4>Autonomous Vehicles</h4>
+      <p>Near-zero-latency sensor fusion on the edge</p>
+    </div>
+    <div class="app-item">
+      <div class="app-icon">🔐</div>
+      <h4>Cybersecurity</h4>
+      <p>On-device anomaly detection &amp; adaptive defense</p>
+    </div>
+    <div class="app-item">
+      <div class="app-icon">🤖</div>
+      <h4>Robotics</h4>
+      <p>Brain-like reflexes for manufacturing &amp; drones</p>
+    </div>
+    <div class="app-item">
+      <div class="app-icon">⚙️</div>
+      <h4>AI Accelerators</h4>
+      <p>On-chip ML processing — fraction of GPU power cost</p>
+    </div>
+  </div>
+
+  <!-- VIDEO: Intel Architecture All Access — 8:30 to 8:57, placed after six key applications -->
+  <div class="video-embed-wrap">
+    <div class="video-label">
+      <span class="vid-icon">▶</span> Intel Architecture All Access &nbsp;·&nbsp; Neuromorphic Computing Part 1
+      <span>— Intel Technology</span>
+    </div>
+    <a class="video-thumb-link" href="https://www.youtube.com/watch?v=6Dcs6fQglRA&t=510s" target="_blank" rel="noopener">
+      <img src="https://img.youtube.com/vi/6Dcs6fQglRA/maxresdefault.jpg"
+           onerror="this.src='https://img.youtube.com/vi/6Dcs6fQglRA/hqdefault.jpg'"
+           alt="Architecture All Access: Neuromorphic Computing Part 1 — Intel">
+      <div class="video-play-btn">
+        <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7c-.8-2.9-3-5.2-5.9-6C55.8 0 34 0 34 0S12.2 0 7.4 1.7C4.5 2.5 2.3 4.8 1.5 7.7 0 12.5 0 24 0 24s0 11.5 1.5 16.3c.8 2.9 3 5.2 5.9 6C12.2 48 34 48 34 48s21.8 0 26.6-1.7c2.9-.8 5.1-3.1 5.9-6C68 35.5 68 24 68 24s0-11.5-1.5-16.3z" fill="#ff0000"/><path d="M45 24L27 14v20" fill="#fff"/></svg>
+      </div>
+      <div class="video-timestamp-badge">▶ 8:30 – 8:57</div>
+    </a>
+    <div class="video-caption"><strong>Click to open on YouTube at 8:30</strong> — Intel highlights real-world application examples of neuromorphic computing in action. Stop at 8:57. Plays immediately after your six application cards to reinforce them with a live industry demonstration.</div>
+  </div>
+
+  <h3>Leading Hardware Platforms</h3>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Platform</th><th>Organization</th><th>Key Feature</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TrueNorth</td><td>IBM</td>
+        <td>256M programmable synapses; 4,096 cores</td>
+        <td><span class="tag">Research</span></td>
+      </tr>
+      <tr>
+        <td>Loihi / Loihi 2</td><td>Intel Labs</td>
+        <td>On-chip learning; 10× faster than gen 1</td>
+        <td><span class="tag">Active R&amp;D</span></td>
+      </tr>
+      <tr>
+        <td>SpiNNaker</td><td>Human Brain Project</td>
+        <td>Massively parallel neural simulation</td>
+        <td><span class="tag">Research</span></td>
+      </tr>
+      <tr>
+        <td>Neodymium nickelate</td><td>UC San Diego</td>
+        <td>Quantum material; collective node behavior</td>
+        <td><span class="tag">Research (2026)</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="table-note">Sources: <sup class="cite"><a href="#references" title="See reference 1">[1]</a></sup>; <sup class="cite"><a href="#references" title="See reference 2">[2]</a></sup>; <sup class="cite"><a href="#references" title="See reference 7">[7]</a></sup>; <sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></p>
+</section>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════
+  Q4 — FUTURE APPLICATIONS
+══════════════════════════════ -->
+<section id="future-apps">
+  <p class="section-label">Question 4</p>
+  <h2>Future Commercial Applications</h2>
+
+  <ul class="slide-bullets">
+    <li><strong>Inflection point:</strong> Field is transitioning from experimental to commercially viable deployment </li>
+    <li><strong>Paradigm shift:</strong> Not just a hardware upgrade — enables AI where today's approaches are entirely unsuitable </li>
+    <li><strong>Key drivers:</strong> Semiconductor miniaturization limits, automotive edge AI demand, IoT device explosion </li>
+    <li><strong>Market:</strong> $213M (2025) → $1.6B+ (2034) at 21.8% CAGR </li>
+    <li><strong>Growth leaders:</strong> North America leads adoption; Asia-Pacific fastest-growing </li>
+  </ul>
+
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes
+  </button>
+  <div class="notes-body">
+    <p><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup> identifies neuromorphic computing as being at a pivotal transition point — moving from experimental research toward commercially viable deployment. Continuous investment at both industry and academic levels is driving rapid advances in hardware and software that will open new markets across the coming decade.</p>
+    <p>BCC Research highlights three primary forces shaping commercial trajectory: semiconductor miniaturization pushing chip designers toward brain-inspired architectures as transistor-scaling limits are reached; the automotive sector's urgent demand for low-latency, energy-efficient edge AI in autonomous vehicles; and the explosion of IoT deployments creating massive appetite for local intelligence that can operate indefinitely on small power budgets. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+    <p>Atos frames neuromorphic computing not as a hardware upgrade but as a paradigm shift for AI — one that will make AI practical in environments where today's approaches are entirely unsuitable: deep undersea, in space, on the battlefield, inside the body, and embedded in the infrastructure of everyday life. Companies building neuromorphic competency now will be better positioned to reduce costs, enhance privacy, and deliver next-generation experiences. <strong><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup></strong></p>
+    <p>The global neuromorphic computing market was valued at approximately $213 million in 2025 and is projected to exceed $1.6 billion by 2034, growing at a compound annual growth rate of 21.8%. North America currently leads adoption, while Asia-Pacific is expected to grow fastest, driven by semiconductor investment and the automotive sector. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup></strong></p>
+  </div>
+
+  <h3>Sectors Poised for Transformation</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🧬</div>
+      <h4>Advanced Healthcare</h4>
+      <p>Brain-computer interfaces, prosthetics, real-time neural diagnosis on always-on neuromorphic chips</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏙️</div>
+      <h4>Smart Cities</h4>
+      <p>Distributed edge nodes managing traffic, power grids &amp; environment at city scale</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⌚</div>
+      <h4>Wearables &amp; Implants</h4>
+      <p>Continuous on-body health monitoring — no cloud, no battery drain</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌾</div>
+      <h4>Precision Agriculture</h4>
+      <p>Smart field sensors for crop monitoring &amp; irrigation in remote environments</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗣️</div>
+      <h4>On-Device AI</h4>
+      <p>Real-time translation &amp; voice AI — fully local, privacy-preserving</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>Energy &amp; Infrastructure</h4>
+      <p>Optimizing power grids, renewables &amp; industrial maintenance with far lower compute costs</p>
+    </div>
+  </div>
+  <button class="notes-toggle" onclick="toggleNotes(this)">
+    <span class="icon">🎤</span> <span class="arrow">▶</span> Speaker Notes — Future Sectors
+  </button>
+  <div class="notes-body">
+    <p><strong>Advanced Healthcare:</strong> Brain-computer interfaces, next-generation prosthetics, and real-time neural disorder diagnosis powered by always-on, ultra-low-power neuromorphic chips. <strong><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+    <p><strong>Smart Cities:</strong> Distributed neuromorphic edge nodes managing traffic flows, power grids, and environmental monitoring at city scale with near-zero energy budgets. <strong><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup><sup class="cite"><a href="#references" title="See reference 8">[8]</a></sup></strong></p>
+    <p><strong>Wearable &amp; Implantable Devices:</strong> Compact neuromorphic processors monitoring vital signs and delivering adaptive health interventions — continuously, on the body, without cloud connectivity. <strong><sup class="cite"><a href="#references" title="See reference 7">[7]</a></sup><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup></strong> Conradt envisions neuromorphic systems assembled into low-energy mobile devices that can guide us in everyday tasks — worn as glasses or similar wearables, or built into mobile robotics — requiring a significantly lower energy budget compared to what today's technology needs to be "smart." <strong><sup class="cite"><a href="#references" title="See reference 11">[11]</a></sup></strong></p>
+    <p><strong>Precision Agriculture:</strong> Ultra-efficient smart farming sensors performing real-time crop monitoring, pest detection, and irrigation control in remote field environments. <strong><sup class="cite"><a href="#references" title="See reference 6">[6]</a></sup></strong></p>
+    <p><strong>On-Device AI &amp; NLP:</strong> Real-time translation, voice recognition, and personalized AI assistants running entirely on neuromorphic co-processors — privacy-preserving and cloud-free. <strong><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup><sup class="cite"><a href="#references" title="See reference 3">[3]</a></sup></strong></p>
+    <p><strong>Energy &amp; Infrastructure:</strong> Neuromorphic systems optimizing power grids, renewable energy storage, and predictive maintenance for industrial infrastructure with radically lower compute costs. <strong><sup class="cite"><a href="#references" title="See reference 9">[9]</a></sup><sup class="cite"><a href="#references" title="See reference 10">[10]</a></sup></strong></p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════
+  Q5 — THEOLOGICAL IMPLICATIONS
+══════════════════════════════ -->
+<section id="theology">
+  <p class="section-label">Question 5</p>
+  <h2>Theological Implications</h2>
+
+  <p style="color:var(--muted); font-style:italic; margin-bottom:2rem; font-size:.9rem;">
+    This section will be completed by your partner. Placeholders mark each subsection below.
+  </p>
+
+  <div class="theology-section">
+    <span class="theology-placeholder-icon">📖</span>
+    <h3>5a · Biblical &amp; Theological Analysis</h3>
+    <p>What does Scripture say about <em>imago Dei</em>, the human mind, and creating machines that think and adapt?</p>
+    <p>Key questions: Does replicating the brain cross a theological line? Is intelligence a divine gift or a physical process? What do we owe as creators?</p>
+    <div class="placeholder-badge">⏳ Content Coming — Partner Section</div>
+  </div>
+
+  <div class="theology-section" style="margin-top:1.5rem; border-left:3px solid var(--accent4);">
+    <span class="theology-placeholder-icon">🙏</span>
+    <h3>5b · Personal Theological Reflection</h3>
+    <p>What are the spiritual and moral stakes of neuromorphic computing? How should the Church and individual Christians engage with this technology?</p>
+    <div class="placeholder-badge">⏳ Content Coming — Partner Section</div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════
+  REFERENCES
+══════════════════════════════ -->
+<div class="references-wrap">
+<section id="references">
+  <p class="section-label">Sources</p>
+  <h2>References</h2>
+  <p style="color:var(--muted); font-size:.82rem; margin-bottom:1rem;">APA 7th edition · Only the provided sources are listed.</p>
+
+  <p class="ref-section-label" style="border-top:none; padding-top:0; margin-top:0;">Question 1 — What Is Neuromorphic Computing?</p>
+  <ol class="ref-list">
+    <li id="ref-1">IBM Research. (n.d.). <em>What is neuromorphic or brain-inspired computing?</em> IBM Research Blog. <a href="https://research.ibm.com/blog/what-is-neuromorphic-or-brain-inspired-computing" target="_blank" rel="noopener">https://research.ibm.com/blog/what-is-neuromorphic-or-brain-inspired-computing</a></li>
+    <li id="ref-2">Human Brain Project. (n.d.). <em>Neuromorphic computing.</em> Human Brain Project Science &amp; Development. <a href="https://www.humanbrainproject.eu/en/science-development/focus-areas/neuromorphic-computing/" target="_blank" rel="noopener">https://www.humanbrainproject.eu/en/science-development/focus-areas/neuromorphic-computing/</a></li>
+  </ol>
+
+  <p class="ref-section-label">Question 2 — How Does Neuromorphic Computing Work?</p>
+  <ol class="ref-list" style="counter-reset:ref 2;">
+    <li id="ref-3">Glover, E., &amp; Urwin, M. (2024, December 10). <em>What is neuromorphic computing?</em> Built In. <a href="https://builtin.com/artificial-intelligence/neuromorphic-computing" target="_blank" rel="noopener">https://builtin.com/artificial-intelligence/neuromorphic-computing</a></li>
+    <li id="ref-4">IntechOpen. (n.d.). <em>Neuromorphic computing</em> [Book chapter 86207]. IntechOpen. <a href="https://www.intechopen.com/chapters/86207" target="_blank" rel="noopener">https://www.intechopen.com/chapters/86207</a></li>
+    <li id="ref-5">Los Alamos National Laboratory. (n.d.). <em>Neuromorphic computing.</em> <em>1663 — Los Alamos Science &amp; Technology Magazine.</em> <a href="https://www.lanl.gov/media/publications/1663/1269-neuromorphic-computing" target="_blank" rel="noopener">https://www.lanl.gov/media/publications/1663/1269-neuromorphic-computing</a></li>
+  </ol>
+
+  <p class="ref-section-label">Question 3 — Current Commercial Applications</p>
+  <ol class="ref-list" style="counter-reset:ref 5;">
+    <li id="ref-6">Hecks, E. (2025, April 4). <em>5 applications of neuromorphic computing in IoT.</em> IoT Insider. <a href="https://www.iotinsider.com/iot-insights/industry-insights/5-applications-of-neuromorphic-computing-in-iot/" target="_blank" rel="noopener">https://www.iotinsider.com/iot-insights/industry-insights/5-applications-of-neuromorphic-computing-in-iot/</a></li>
+    <li id="ref-7">Labios, L. (2026, March 11). <em>Brain-inspired device could lead to faster, more energy-efficient AI hardware.</em> UC San Diego Today. <a href="https://today.ucsd.edu/story/brain-inspired-device-could-lead-to-faster-more-energy-efficient-ai-hardware" target="_blank" rel="noopener">https://today.ucsd.edu/story/brain-inspired-device-could-lead-to-faster-more-energy-efficient-ai-hardware</a></li>
+    <li id="ref-8">Meegle. (2026, February 6). <em>Neuromorphic computing applications.</em> Meegle Topics. <a href="https://www.meegle.com/en_us/topics/neuromorphic-engineering/neuromorphic-computing-applications" target="_blank" rel="noopener">https://www.meegle.com/en_us/topics/neuromorphic-engineering/neuromorphic-computing-applications</a></li>
+  </ol>
+
+  <p class="ref-section-label">Question 4 — Future Commercial Applications</p>
+  <ol class="ref-list" style="counter-reset:ref 8;">
+    <li id="ref-9">BCC Research. (2025, November 17). <em>Neuromorphic computing: Driving the future of brain-inspired technology.</em> BCC Research Industry Trends. <a href="https://www.bccresearch.com/industry-trends/neuromorphic-computing-industry-trends" target="_blank" rel="noopener">https://www.bccresearch.com/industry-trends/neuromorphic-computing-industry-trends</a></li>
+    <li id="ref-10">Atos. (n.d.). <em>Neuromorphic computing: The future of AI and beyond.</em> Atos Blog. <a href="https://atos.net/en/blog/neuromorphic-computing-the-future-of-ai-and-beyond" target="_blank" rel="noopener">https://atos.net/en/blog/neuromorphic-computing-the-future-of-ai-and-beyond</a></li>
+  </ol>
+
+  <p class="ref-section-label">Supporting Video Source — Used Throughout</p>
+  <ol class="ref-list" style="counter-reset:ref 10;">
+    <li id="ref-11">Conradt, J. (n.d.). <em>Energy-efficient neuromorphic computing</em> [Video]. TEDxKTH. <a href="https://www.youtube.com/watch?v=FqnuDilYj2c" target="_blank" rel="noopener">https://www.youtube.com/watch?v=FqnuDilYj2c</a></li>
+  </ol>
+</section>
+</div>
+
+<script>
+  function toggleNotes(btn) {
+    const notes = btn.nextElementSibling;
+    const isOpen = notes.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+  }
+</script>
+</body>
+</html>
